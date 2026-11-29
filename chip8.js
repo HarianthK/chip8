@@ -221,7 +221,8 @@ export class Chip8 {
       case 0x9000: if (this.v[x] !== this.v[y]) skip(); break
       case 0xa000: this.i = nnn; break
       case 0xb000:
-        this.pc = (nnn + this.v[this.quirks.jump ? (nnn >> 8) & 0xf : 0]) & 0xfff
+        // No 12-bit wrap: XO-CHIP has 64K, and Octo lands past 0xFFF.
+        this.pc = nnn + this.v[this.quirks.jump ? (nnn >> 8) & 0xf : 0]
         break
       case 0xc000: this.v[x] = Math.floor(Math.random() * 256) & nn; break
       case 0xd000:

@@ -465,3 +465,13 @@ four bits, and the font carries on after SUPER-CHIP's digits with Octo's A to F
 still ends well short of 0x200. `scripts/check-bigfont.mjs` runs `FX30` for
 every value of VX and checks that I lands on one of sixteen distinct, visible
 glyphs; it fails on the old code from VX = 10.
+
+## BNNN past 0xFFF
+
+`BNNN` jumps to NNN plus V0 (or VX under the jump quirk), and the sum was
+masked to 12 bits, so `BFFF` with V0 at 0xC1 went to 0x0C0, in the font,
+instead of 0x10C0. That wrap is right for a 4K COSMAC, but this machine has
+XO-CHIP's 64K, and Octo's `jump0` adds with no mask at all. The mask is gone.
+The sum can be at most 0xFFF + 0xFF, so it always stays inside memory.
+`scripts/check-jump.mjs` runs three values of NNN, with and without the
+quirk, for every register value; the old line fails it from 0xFFF + 1 on.
