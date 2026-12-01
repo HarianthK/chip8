@@ -475,3 +475,7 @@ XO-CHIP's 64K, and Octo's `jump0` adds with no mask at all. The mask is gone.
 The sum can be at most 0xFFF + 0xFF, so it always stays inside memory.
 `scripts/check-jump.mjs` runs three values of NNN, with and without the
 quirk, for every register value; the old line fails it from 0xFFF + 1 on.
+
+## A program bigger than memory
+
+XO-CHIP has 64K, and a program starts at 0x200, so 65,024 bytes fit. `load` used to cut anything longer short and run what was left as if it were the whole program. It now throws a RangeError naming both sizes. The app checks a picked file before touching the quirks or the marquee, so a refused file leaves the running game alone and says why in the status line. `run.mjs` prints one line for a missing argument, a missing file or a file too big, instead of a stack trace. `node scripts/check-size.mjs` covers all three, plus a program exactly the size of memory.

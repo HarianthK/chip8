@@ -10,6 +10,7 @@ export const LOW_HEIGHT = 32
 
 // Programs are loaded here because the interpreter itself used to live below.
 const PROGRAM_START = 0x200
+export const MAX_PROGRAM = 65536 - PROGRAM_START
 
 // The built-in font, 0 through F, five bytes per character.
 const FONT = [
@@ -113,8 +114,10 @@ export class Chip8 {
   }
 
   load(bytes) {
+    // A bigger file used to be cut short and run anyway, as if it were the whole program.
+    if (bytes.length > MAX_PROGRAM) throw new RangeError(`the program is ${bytes.length} bytes, and memory holds ${MAX_PROGRAM}`)
     this.reset()
-    this.memory.set(bytes.subarray(0, 65536 - PROGRAM_START), PROGRAM_START)
+    this.memory.set(bytes, PROGRAM_START)
   }
 
   // What rewinding puts back. Memory is left to rewind.js, which keeps only

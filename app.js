@@ -1,4 +1,4 @@
-import { Chip8, WIDTH } from "./chip8.js"
+import { Chip8, WIDTH, MAX_PROGRAM } from "./chip8.js"
 import { NOTES } from "./notes.js"
 import { disassemble, keysWatched } from "./disassemble.js"
 import { History } from "./rewind.js"
@@ -325,11 +325,16 @@ document.querySelectorAll("[data-rom]").forEach((button) => {
 document.getElementById("file").addEventListener("change", async (event) => {
   const file = event.target.files?.[0]
   if (!file) return
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  if (bytes.length > MAX_PROGRAM) {
+    statusEl.textContent = `${file.name} is ${bytes.length} bytes, more than the ${MAX_PROGRAM} that fit in memory`
+    return
+  }
   games.value = ""
   about.textContent = ""
   setQuirks()
   plainMarquee(file.name)
-  begin(new Uint8Array(await file.arrayBuffer()), file.name)
+  begin(bytes, file.name)
 })
 
 // Reset restarts what is loaded. Emptying the machine instead would leave the

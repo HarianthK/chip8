@@ -4,7 +4,13 @@ import { Chip8, WIDTH } from "./chip8.js"
 const rom = process.argv[2]
 const cycles = Number(process.argv[3] ?? 400000)
 const cpu = new Chip8()
-cpu.load(new Uint8Array(readFileSync(rom)))
+if (!rom) { console.error("usage: node run.mjs ROM [CYCLES]"); process.exit(1) }
+try {
+  cpu.load(new Uint8Array(readFileSync(rom)))
+} catch (e) {
+  console.error(`${rom}: ${e.code === "ENOENT" ? "no such file" : e.message}`)
+  process.exit(1)
+}
 
 for (let i = 0; i < cycles && !cpu.halted; i++) {
   cpu.step()
