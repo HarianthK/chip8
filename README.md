@@ -28,7 +28,7 @@ plays. Every one of them, fetched from [John Earnest's CHIP-8
 archive](https://github.com/JohnEarnest/chip8Archive) when you choose one, and
 above them the four games written in [Nibble](https://github.com/HarianthK/nibble),
 the language that compiles for this machine, fetched from there the same way.
-You can also load your own `.ch8` file.
+You can also load your own `.ch8` file, or drop one anywhere on the page.
 
 On a phone, tap the keypad at the bottom of the page instead of typing.
 

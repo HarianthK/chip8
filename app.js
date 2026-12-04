@@ -18,6 +18,8 @@ let rewinding = false
 const canvas = document.getElementById("screen")
 const ctx = canvas.getContext("2d")
 const statusEl = document.getElementById("status")
+// A refused file's message would be overwritten by the next frame, so the loop leaves it for a while.
+let noticeUntil = 0
 const speedEl = document.getElementById("speed")
 
 let running = false
@@ -262,7 +264,7 @@ function frame(now) {
   if (cpu.unsupported) {
     const op = cpu.unsupported.toString(16).toUpperCase().padStart(4, "0")
     statusEl.textContent = `stopped, needs ${op}`
-  } else {
+  } else if (performance.now() > noticeUntil) {
     statusEl.textContent = cpu.halted ? "halted" : "running"
   }
   requestAnimationFrame(frame)
@@ -322,12 +324,11 @@ document.querySelectorAll("[data-rom]").forEach((button) => {
   })
 })
 
-document.getElementById("file").addEventListener("change", async (event) => {
-  const file = event.target.files?.[0]
-  if (!file) return
+async function loadFile(file) {
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (bytes.length > MAX_PROGRAM) {
     statusEl.textContent = `${file.name} is ${bytes.length} bytes, more than the ${MAX_PROGRAM} that fit in memory`
+    noticeUntil = performance.now() + 5000
     return
   }
   games.value = ""
@@ -335,6 +336,13 @@ document.getElementById("file").addEventListener("change", async (event) => {
   setQuirks()
   plainMarquee(file.name)
   begin(bytes, file.name)
+}
+document.getElementById("file").addEventListener("change", (e) => { if (e.target.files?.[0]) loadFile(e.target.files[0]) })
+// A file dropped anywhere on the page loads as if picked; without preventDefault the browser opens it.
+addEventListener("dragover", (e) => e.preventDefault())
+addEventListener("drop", (e) => {
+  e.preventDefault()
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0])
 })
 
 // Reset restarts what is loaded. Emptying the machine instead would leave the

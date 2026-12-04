@@ -479,3 +479,17 @@ quirk, for every register value; the old line fails it from 0xFFF + 1 on.
 ## A program bigger than memory
 
 XO-CHIP has 64K, and a program starts at 0x200, so 65,024 bytes fit. `load` used to cut anything longer short and run what was left as if it were the whole program. It now throws a RangeError naming both sizes. The app checks a picked file before touching the quirks or the marquee, so a refused file leaves the running game alone and says why in the status line. `run.mjs` prints one line for a missing argument, a missing file or a file too big, instead of a stack trace. `node scripts/check-size.mjs` covers all three, plus a program exactly the size of memory.
+
+## Dropping a file
+
+A `.ch8` file dropped anywhere on the page loads as if it had been picked, by
+the same `loadFile`. The page has to cancel `dragover` as well as `drop`, or
+the browser never fires the drop and opens the file itself instead.
+
+Writing the check turned up an older problem. The frame loop writes `running`
+or `halted` to the status line sixty times a second, so the message for a file
+too big for memory was gone before anyone could read it whenever a program was
+running. The old check for that loaded the big file first, onto an idle
+machine, which is why it never saw this. The loop now leaves a message alone for
+five seconds. `node scripts/check-drop.mjs` drops a good file, then a big one
+onto the running machine, in headless Chrome.
