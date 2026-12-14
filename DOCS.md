@@ -493,3 +493,21 @@ running. The old check for that loaded the big file first, onto an idle
 machine, which is why it never saw this. The loop now leaves a message alone for
 five seconds. `node scripts/check-drop.mjs` drops a good file, then a big one
 onto the running machine, in headless Chrome.
+
+## Pause
+
+There was no way to stop a game short of loading another one. P, or the pause
+button next to rewind, now stops the machine: no instructions run, the sound
+goes quiet, and the 60Hz timers stand still too, since a delay timer that
+kept counting would let a paused game skip ahead. Time owed while paused is
+dropped, not saved up, so resuming does not run a burst of instructions to
+catch up. The rewind branch comes before the pause one, so Backspace still
+steps back while paused. Loading or resetting a program resumes, so a new game
+never starts frozen.
+
+`node scripts/check-pause.mjs` drops in a six-byte program that redraws the
+same sprite forever, so the screen flips on every draw, and looks at the
+canvas ten times over a second: running it sees more than one screen, paused
+exactly one. It pauses and resumes with P, pauses with the button, then
+loads the program again and checks it runs. A pause that never stops the
+machine and a load that leaves it paused are each caught.

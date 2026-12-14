@@ -15,6 +15,8 @@ const cpu = new Chip8()
 let history = new History(cpu)
 // Held down by Backspace or the rewind button.
 let rewinding = false
+// P or the pause button: nothing runs and the timers stand still, but rewinding still works.
+let paused = false
 const canvas = document.getElementById("screen")
 const ctx = canvas.getContext("2d")
 const statusEl = document.getElementById("status")
@@ -227,6 +229,15 @@ function frame(now) {
     return
   }
 
+  if (paused) {
+    owed = 0
+    ticksOwed = 0
+    tone(false)
+    if (performance.now() > noticeUntil) statusEl.textContent = "paused"
+    requestAnimationFrame(frame)
+    return
+  }
+
   // Instructions are paced by real time rather than per frame, so the speed
   // control means the same thing on any display.
   owed += (elapsed / 1000) * speed
@@ -295,6 +306,7 @@ function begin(bytes, name) {
   startScan(bytes, Math.max(1, Math.round(speed / 60)))
   cpu.load(bytes)
   history = new History(cpu)
+  setPaused(false)
   paint()
   document.getElementById("loaded").textContent = name
   start()
@@ -364,8 +376,17 @@ speedEl.addEventListener("input", () => {
   document.getElementById("speedLabel").textContent = `${speed}/sec`
 })
 
+const pauseEl = document.getElementById("pause")
+function setPaused(on) {
+  paused = on
+  pauseEl.textContent = on ? "Resume" : "Pause"
+  pauseEl.setAttribute("aria-pressed", String(on))
+}
+pauseEl.addEventListener("click", () => setPaused(!paused))
+
 addEventListener("keydown", (e) => {
   if (e.code === "Backspace") { e.preventDefault(); rewinding = true; return }
+  if (e.code === "KeyP" && !e.repeat) { e.preventDefault(); setPaused(!paused); return }
   const key = KEYMAP[e.code]
   if (key === undefined) return
   e.preventDefault()

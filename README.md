@@ -79,6 +79,10 @@ Hold Backspace, or the rewind button on a phone, and the game runs backwards
 until you let go, then carries on from there. It keeps the last 600 frames,
 which is ten seconds on an ordinary screen. Good for the jump you just missed.
 
+Press P, or the pause button, to stop the game where it is; P again carries on.
+Rewinding still works while paused, so you can step back to the moment you
+want and wait there. Loading a program always starts it running.
+
 ```bash
 node scripts/rewind.mjs
 ```
