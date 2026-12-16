@@ -307,6 +307,8 @@ function begin(bytes, name) {
   cpu.load(bytes)
   history = new History(cpu)
   setPaused(false)
+  saveEl.disabled = false
+  loadEl.disabled = !localStorage.getItem(saveKey())
   paint()
   document.getElementById("loaded").textContent = name
   start()
@@ -383,6 +385,33 @@ function setPaused(on) {
   pauseEl.setAttribute("aria-pressed", String(on))
 }
 pauseEl.addEventListener("click", () => setPaused(!paused))
+
+// One saved state per program, the whole machine with its memory, kept in localStorage.
+// The key holds a hash of the bytes, so another file with the same name does not pick it up.
+const saveEl = document.getElementById("save"), loadEl = document.getElementById("load")
+const saveKey = () => current && `chip8-save:${current.name}:${current.bytes.reduce((h, b) => Math.imul(h ^ b, 16777619) >>> 0, 2166136261)}`
+const pack = (v) => ArrayBuffer.isView(v) ? { type: v.constructor.name, data: btoa(Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength), (b) => String.fromCharCode(b)).join("")) } : v
+const unpack = (v) => v?.type ? new globalThis[v.type](Uint8Array.from(atob(v.data), (c) => c.charCodeAt(0)).buffer) : v
+const flash = (button, text, back) => { button.textContent = text; setTimeout(() => { button.textContent = back }, 1500) }
+saveEl.addEventListener("click", () => {
+  if (!current) return
+  const state = Object.fromEntries(Object.entries(cpu.save()).map(([k, v]) => [k, pack(v)]))
+  try {
+    localStorage.setItem(saveKey(), JSON.stringify({ state, memory: pack(cpu.memory) }))
+    loadEl.disabled = false
+    flash(saveEl, "Saved", "Save state")
+  } catch { flash(saveEl, "No room to save", "Save state") }
+})
+loadEl.addEventListener("click", () => {
+  const saved = current && JSON.parse(localStorage.getItem(saveKey()) ?? "null")
+  if (!saved) return
+  cpu.memory.set(unpack(saved.memory))
+  cpu.restore(Object.fromEntries(Object.entries(saved.state).map(([k, v]) => [k, unpack(v)])))
+  // Rewinding starts again from here, since its log of memory changes no longer matches.
+  history = new History(cpu)
+  paint()
+  flash(loadEl, "Loaded", "Load state")
+})
 
 addEventListener("keydown", (e) => {
   if (e.code === "Backspace") { e.preventDefault(); rewinding = true; return }

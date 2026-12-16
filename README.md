@@ -83,6 +83,11 @@ Press P, or the pause button, to stop the game where it is; P again carries on.
 Rewinding still works while paused, so you can step back to the moment you
 want and wait there. Loading a program always starts it running.
 
+Save state keeps the whole machine, memory and all, in this browser, and Load
+state goes back to it, even after the page is closed. There is one save per
+program, so a level reached in one game is not lost by playing another; a file
+of the same name with different bytes does not see it.
+
 ```bash
 node scripts/rewind.mjs
 ```

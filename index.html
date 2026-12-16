@@ -83,6 +83,7 @@
     border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 0.75rem; cursor: pointer;
   }
   button:hover, label.file:hover { background: rgb(255 255 255 / 0.11); }
+  button:disabled { opacity: 0.4; cursor: default; background: rgb(255 255 255 / 0.06); }
   input[type=file] { display: none; }
   input[type=range] { accent-color: var(--scenic); }
   select {
@@ -158,6 +159,8 @@
     <button id="reset">Reset</button>
     <button id="rewind" title="Or hold Backspace">Hold to rewind</button>
     <button id="pause" title="Or press P" aria-pressed="false">Pause</button>
+    <button id="save" title="Keeps this program's state in this browser" disabled>Save state</button>
+    <button id="load" title="Goes back to the state saved for this program" disabled>Load state</button>
   </div>
 
   <div class="row">

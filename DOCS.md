@@ -511,3 +511,11 @@ canvas ten times over a second: running it sees more than one screen, paused
 exactly one. It pauses and resumes with P, pauses with the button, then
 loads the program again and checks it runs. A pause that never stops the
 machine and a load that leaves it paused are each caught.
+
+## Save states
+
+Rewinding reaches back ten seconds, so a hard level started again from the beginning every time the page closed. Save state writes the machine to `localStorage`: the fields `save()` already gives rewinding, and the 4 or 64 KB of memory that rewinding keeps as a log of changes instead. Typed arrays go in as base64 with the name of their type, so loading makes the same kind back. Load state puts memory and fields back, then starts a fresh rewind history from there, because the old one's log of memory changes no longer matches what is in memory.
+
+The key is the program's name and an FNV-1a hash of its bytes. The name alone would let a different file called `game.ch8` load a state that means nothing to it; the hash alone would make every save anonymous in the browser's storage. A full browser store is reported on the button rather than thrown. Save is off until a program is loaded, and Load until there is something to load; both show it, dimmed.
+
+`node scripts/check-save.mjs` drops a program that walks a dot across the screen, pauses, saves, runs on until the screen differs, and loads, which must bring the saved screen back, then does it again after reloading the page. A program with the same name and one byte changed must find nothing to load. Skipping the restore, keying by name alone and never enabling Load are each caught. Memory coming back is not seen on the screen at the moment of loading, so the check does not prove it; the code path is the one rewinding has used since it was written.
