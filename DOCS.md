@@ -512,6 +512,22 @@ exactly one. It pauses and resumes with P, pauses with the button, then
 loads the program again and checks it runs. A pause that never stops the
 machine and a load that leaves it paused are each caught.
 
+### Step
+
+While paused, Step or the full stop key runs one frame: the instructions one
+sixtieth of a second gets at the chosen speed, then one tick of the timers, the
+same as a frame while running. It records into the rewind history too, so a
+step can be undone with Backspace. The button is disabled while the game runs,
+where a frame is already going by every sixtieth of a second.
+
+The check drops in a program that draws its counter as a digit at x equal to
+the counter, never clearing, so every frame leaves a different screen, pauses
+it, and steps three times, twice with the button and once with the key. It
+wants four different screens and still one while it waits. A first version
+cleared the screen each round, and a step that stopped just after the clear
+showed the same blank twice, so the clear came out. A button or key that does
+nothing, a step that resumes, and a button enabled while running are each caught.
+
 ## Save states
 
 Rewinding reaches back ten seconds, so a hard level started again from the beginning every time the page closed. Save state writes the machine to `localStorage`: the fields `save()` already gives rewinding, and the 4 or 64 KB of memory that rewinding keeps as a log of changes instead. Typed arrays go in as base64 with the name of their type, so loading makes the same kind back. Load state puts memory and fields back, then starts a fresh rewind history from there, because the old one's log of memory changes no longer matches what is in memory.

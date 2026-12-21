@@ -17,6 +17,7 @@ let history = new History(cpu)
 let rewinding = false
 // P or the pause button: nothing runs and the timers stand still, but rewinding still works.
 let paused = false
+let stepping = false  // set by Step or the full stop key; runs one frame while paused
 const canvas = document.getElementById("screen")
 const ctx = canvas.getContext("2d")
 const statusEl = document.getElementById("status")
@@ -233,6 +234,15 @@ function frame(now) {
     owed = 0
     ticksOwed = 0
     tone(false)
+    if (stepping) {
+      // One frame's share of instructions at the chosen speed, then one tick of the timers.
+      stepping = false
+      for (let i = Math.round(speed / 60); i > 0 && !cpu.halted; i--) cpu.step()
+      settleKeys()
+      cpu.tickTimers()
+      history.record()
+      if (cpu.drawn) { paint(); cpu.drawn = false }
+    }
     if (performance.now() > noticeUntil) statusEl.textContent = "paused"
     requestAnimationFrame(frame)
     return
@@ -379,12 +389,15 @@ speedEl.addEventListener("input", () => {
 })
 
 const pauseEl = document.getElementById("pause")
+const stepEl = document.getElementById("step")
 function setPaused(on) {
   paused = on
   pauseEl.textContent = on ? "Resume" : "Pause"
   pauseEl.setAttribute("aria-pressed", String(on))
+  stepEl.disabled = !on
 }
 pauseEl.addEventListener("click", () => setPaused(!paused))
+stepEl.addEventListener("click", () => { stepping = true })
 
 // One saved state per program, the whole machine with its memory, kept in localStorage.
 // The key holds a hash of the bytes, so another file with the same name does not pick it up.
@@ -416,6 +429,7 @@ loadEl.addEventListener("click", () => {
 addEventListener("keydown", (e) => {
   if (e.code === "Backspace") { e.preventDefault(); rewinding = true; return }
   if (e.code === "KeyP" && !e.repeat) { e.preventDefault(); setPaused(!paused); return }
+  if (e.code === "Period" && paused) { e.preventDefault(); stepping = true; return }
   const key = KEYMAP[e.code]
   if (key === undefined) return
   e.preventDefault()

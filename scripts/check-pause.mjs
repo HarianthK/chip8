@@ -1,4 +1,4 @@
-// P pauses: the screen and timers stand still until P again, and loading a program resumes. Run: node scripts/check-pause.mjs
+// P pauses: the screen and timers stand still until P again, Step runs one frame, and loading resumes. Run: node scripts/check-pause.mjs
 import { spawn } from "node:child_process"
 import { createServer } from "node:http"
 import { readFile } from "node:fs/promises"
@@ -26,8 +26,8 @@ try {
   const ev = async (expr) => { const r = (await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result; if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value }
   await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` }); await wait(2000)
   // A2 00 D0 15 12 02: draw five rows at 0,0 and jump back, so the screen flips on every draw.
-  const drop = () => ev(`(async () => {
-    const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array([0xa2, 0, 0xd0, 0x15, 0x12, 0x02])], "flip.ch8"))
+  const drop = (bytes = [0xa2, 0, 0xd0, 0x15, 0x12, 0x02]) => ev(`(async () => {
+    const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(${JSON.stringify(bytes)})], "flip.ch8"))
     document.body.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }))
     await new Promise(r => setTimeout(r, 500)) })()`)
   // How many different screens ten looks over a second see.
@@ -51,6 +51,19 @@ try {
   await drop()
   ;[n, status, label] = await screens()
   if (n < 2 || status !== "running" || label !== "Pause") fail("loading a program did not resume:", n, status, label)
+  if (!await ev(`document.getElementById("step").disabled`)) fail("Step is enabled while running")
+  // F029 D015 7001 1200: draw V0's digit at x = V0, add one, again; the drawings pile up, so each frame differs.
+  await drop([0xf0, 0x29, 0xd0, 0x15, 0x70, 0x01, 0x12, 0x00])
+  await key()
+  const shot = () => ev(`document.getElementById("screen").toDataURL()`)
+  const looks = new Set([await shot()])
+  for (const how of ["button", "key", "button"]) {
+    await ev(how === "key" ? `dispatchEvent(new KeyboardEvent("keydown", { code: "Period" }))` : `document.getElementById("step").click()`)
+    await wait(200)
+    looks.add(await shot())
+  }
+  ;[n, status] = await screens()
+  if (looks.size !== 4 || n !== 1 || status !== "paused") fail("stepping:", looks.size, "screens after three steps,", n, status)
 } finally { chrome.kill(); server.close() }
-console.log(good ? "P and the button pause and resume, and loading a program resumes" : "\nSOMETHING IS OFF")
+console.log(good ? "P and the button pause and resume, Step runs one frame at a time, and loading a program resumes" : "\nSOMETHING IS OFF")
 process.exit(good ? 0 : 1)

@@ -81,7 +81,9 @@ which is ten seconds on an ordinary screen. Good for the jump you just missed.
 
 Press P, or the pause button, to stop the game where it is; P again carries on.
 Rewinding still works while paused, so you can step back to the moment you
-want and wait there. Loading a program always starts it running.
+want and wait there. While paused, Step, or the full stop key, runs one frame
+and stops again, to watch a moment go by slowly. Loading a program always
+starts it running.
 
 Save state keeps the whole machine, memory and all, in this browser, and Load
 state goes back to it, even after the page is closed. There is one save per
